@@ -2,6 +2,7 @@
 
 package me.ryanhamshire.AutomaticInventory;
 
+import kr.entree.spigradle.annotations.PluginMain;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -27,6 +28,7 @@ import java.io.IOException;
 import java.util.*;
 import java.util.logging.Logger;
 
+@PluginMain
 public class AutomaticInventory extends JavaPlugin
 {
 	//for convenience, a reference to the instance of this plugin
@@ -51,7 +53,6 @@ public class AutomaticInventory extends JavaPlugin
 	public void onEnable()
 	{
 	    log = getLogger();
-		AddLogEntry("AutomaticInventory enabled.");		
 		
 		instance = this;
 		
@@ -72,7 +73,7 @@ public class AutomaticInventory extends JavaPlugin
         
         for(String idString : noAutoRefillIDs_string)
         {
-            Material material = parseMaterial(idString);
+            Material material = Material.matchMaterial(idString.toUpperCase());
             if (material == null)
                 getLogger().warning(idString + " is not a valid material");
             else
@@ -92,7 +93,7 @@ public class AutomaticInventory extends JavaPlugin
         
         for(String idString : noAutoDepositIDs_string)
         {
-            Material material = parseMaterial(idString);
+            Material material = Material.matchMaterial(idString.toUpperCase());
             if (material == null)
                 getLogger().warning(idString + " is not a valid material");
             else
@@ -240,7 +241,7 @@ public class AutomaticInventory extends JavaPlugin
 		    }
 		    
 		    //create a thread to search those snapshots and create a chain of quick deposit attempts
-		    int minY = Math.max(world.getMinHeight(), player.getEyeLocation().getBlockY() - 10);
+		    int minY = Math.max(0, player.getEyeLocation().getBlockY() - 10);
 		    int maxY = Math.min(world.getMaxHeight(), player.getEyeLocation().getBlockY() + 10);
 		    int startY = player.getEyeLocation().getBlockY();
 		    int startX = player.getEyeLocation().getBlockX();
@@ -255,31 +256,6 @@ public class AutomaticInventory extends JavaPlugin
 
 		return false;
 	}
-
-    private Material parseMaterial(String idString)
-    {
-        Material material = Material.matchMaterial(idString.toUpperCase());
-        if (material != null)
-            return material;
-
-        try
-        {
-            int legacyId = Integer.parseInt(idString);
-            switch (legacyId)
-            {
-                case 0:
-                    return Material.AIR;
-                case 373:
-                    return Material.POTION;
-                default:
-                    return null;
-            }
-        }
-        catch (NumberFormatException ignored)
-        {
-            return null;
-        }
-    }
 
     void DeliverTutorialHyperlink(Player player)
     {
