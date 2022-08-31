@@ -22,6 +22,10 @@ commands:
       description: Toggles quick deposit (shift+left click on chests).
       usage: /quickdeposit
       permission: automaticinventory.quickdeposit
+   autorefill:
+      description: Toggles auto refill, which refills your hotbar slots when items are depleted or break.
+      usage: /autorefill
+      permission: automaticinventory.refillstacks
 permissions:
     automaticinventory.admin.*:
         description: Grants all administrative privileges.
