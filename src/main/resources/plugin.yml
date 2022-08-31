@@ -18,6 +18,10 @@ commands:
       usage: /DepositAll
       aliases: [da, dumpitems, dumploot, depositloot]
       permission: automaticinventory.depositall
+   quickdeposit:
+      description: Toggles quick deposit (shift+left click on chests).
+      usage: /quickdeposit
+      permission: automaticinventory.quickdeposit
 permissions:
     automaticinventory.admin.*:
         description: Grants all administrative privileges.
