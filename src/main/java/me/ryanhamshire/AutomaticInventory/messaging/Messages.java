@@ -1,5 +1,3 @@
-//Copyright 2015 Ryan Hamshire
-
 package me.ryanhamshire.AutomaticInventory.messaging;
 
 public enum Messages {

@@ -1,4 +1,4 @@
-package me.ryanhamshire.AutomaticInventory;
+package me.ryanhamshire.AutomaticInventory.configuration;
 
 public enum Features {
 	RefillStacks,
