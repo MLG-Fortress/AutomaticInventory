@@ -1,14 +1,17 @@
 package me.ryanhamshire.AutomaticInventory.commands;
 
 import me.ryanhamshire.AutomaticInventory.*;
+import me.ryanhamshire.AutomaticInventory.configuration.PlayerConfig;
+import me.ryanhamshire.AutomaticInventory.listeners.AutomaticInventoryListener;
+import me.ryanhamshire.AutomaticInventory.messaging.Messages;
 import me.ryanhamshire.AutomaticInventory.utilities.*;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.entity.Player;
 
 public class DepositAllCommand implements IAutomaticInventoryCommand {
-	public boolean execute(Player player, PlayerData playerData, String[] args) {
+	public boolean execute(Player player, PlayerConfig playerConfig, String[] args) {
 		//ensure player has feature enabled
-		if (!AIEventHandler.featureEnabled(Features.DepositAll, player)) {
+		if (!AutomaticInventoryListener.featureEnabled(Features.DepositAll, player)) {
 			Chat.sendMessage(player, TextMode.Err, Messages.NoPermissionForFeature);
 			return true;
 		}
@@ -35,7 +38,7 @@ public class DepositAllCommand implements IAutomaticInventoryCommand {
 		thread.setPriority(Thread.MIN_PRIORITY);
 		thread.start();
 
-		playerData.setUsedDepositAll(true);
+		playerConfig.setUsedDepositAll(true);
 		return true;
 	}
 }

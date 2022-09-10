@@ -2,6 +2,8 @@
 
 package me.ryanhamshire.AutomaticInventory;
 
+import me.ryanhamshire.AutomaticInventory.messaging.Messages;
+
 public class CustomizableMessage {
 	public Messages id;
 	public String text;
