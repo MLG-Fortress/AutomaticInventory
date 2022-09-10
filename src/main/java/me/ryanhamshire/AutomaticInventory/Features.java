@@ -1,6 +1,6 @@
 package me.ryanhamshire.AutomaticInventory;
 
-enum Features
+public enum Features
 {
     RefillStacks,
     SortInventory,
