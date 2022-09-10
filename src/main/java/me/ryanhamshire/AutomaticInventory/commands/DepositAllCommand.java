@@ -1,18 +1,19 @@
 package me.ryanhamshire.AutomaticInventory.commands;
 
-import me.ryanhamshire.AutomaticInventory.*;
+import me.ryanhamshire.AutomaticInventory.configuration.Features;
 import me.ryanhamshire.AutomaticInventory.configuration.PlayerConfig;
-import me.ryanhamshire.AutomaticInventory.listeners.AutomaticInventoryListener;
 import me.ryanhamshire.AutomaticInventory.messaging.Messages;
-import me.ryanhamshire.AutomaticInventory.utilities.*;
+import me.ryanhamshire.AutomaticInventory.tasks.AsyncChestDepositTask;
+import me.ryanhamshire.AutomaticInventory.utilities.Chat;
+import me.ryanhamshire.AutomaticInventory.utilities.Level;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.entity.Player;
 
 public class DepositAllCommand implements IAutomaticInventoryCommand {
 	public boolean execute(Player player, PlayerConfig playerConfig, String[] args) {
 		//ensure player has feature enabled
-		if (!AutomaticInventoryListener.featureEnabled(Features.DepositAll, player)) {
-			Chat.sendMessage(player, TextMode.Err, Messages.NoPermissionForFeature);
+		if (!PlayerConfig.featureEnabled(Features.DepositAll, player)) {
+			Chat.sendMessage(player, Level.Error, Messages.NoPermissionForFeature);
 			return true;
 		}
 
@@ -34,7 +35,7 @@ public class DepositAllCommand implements IAutomaticInventoryCommand {
 		var startY = player.getEyeLocation().getBlockY();
 		var startX = player.getEyeLocation().getBlockX();
 		var startZ = player.getEyeLocation().getBlockZ();
-		Thread thread = new FindChestsThread(world, snapshots, minY, maxY, startX, startY, startZ, player);
+		Thread thread = new AsyncChestDepositTask(world, snapshots, minY, maxY, startX, startY, startZ, player);
 		thread.setPriority(Thread.MIN_PRIORITY);
 		thread.start();
 

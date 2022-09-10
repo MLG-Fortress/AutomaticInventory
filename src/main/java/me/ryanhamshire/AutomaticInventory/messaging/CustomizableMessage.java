@@ -1,6 +1,4 @@
-//Copyright 2015 Ryan Hamshire
-
-package me.ryanhamshire.AutomaticInventory;
+package me.ryanhamshire.AutomaticInventory.messaging;
 
 import me.ryanhamshire.AutomaticInventory.messaging.Messages;
 
