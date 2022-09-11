@@ -1,0 +1,43 @@
+package me.ryanhamshire.AutomaticInventory.listeners;
+
+import me.ryanhamshire.AutomaticInventory.AutomaticInventory;
+import me.ryanhamshire.AutomaticInventory.configuration.Features;
+import me.ryanhamshire.AutomaticInventory.configuration.PlayerConfig;
+import me.ryanhamshire.AutomaticInventory.messaging.Messages;
+import me.ryanhamshire.AutomaticInventory.tasks.InventorySorter;
+import me.ryanhamshire.AutomaticInventory.utilities.Chat;
+import me.ryanhamshire.AutomaticInventory.utilities.InventoryUtilities;
+import me.ryanhamshire.AutomaticInventory.utilities.Level;
+import org.bukkit.Bukkit;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryOpenEvent;
+
+public class SortChestsListener implements Listener {
+	@EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
+	public void onInventoryOpen(InventoryOpenEvent event) {
+		var playerInventory = InventoryUtilities.getPlayerInventory(event.getView());
+		var player = InventoryUtilities.getPlayer(playerInventory);
+		if (player == null) {
+			return;
+		}
+
+		var playerConfig = PlayerConfig.FromPlayer(player);
+
+		if (!player.isSneaking() && PlayerConfig.featureEnabled(Features.SortChests, player)) {
+			var topInventory = event.getView().getTopInventory();
+			if (!InventoryUtilities.isSortableChestInventory(topInventory, event.getView().getTitle())) {
+				return;
+			}
+
+			var sorter = new InventorySorter(topInventory, 0);
+			Bukkit.getServer().getScheduler().scheduleSyncDelayedTask(AutomaticInventory.instance, sorter, 1L);
+
+			if (!playerConfig.isGotChestSortInfo()) {
+				Chat.sendMessage(player, Level.Info, Messages.ChestSortEducation3);
+				playerConfig.setGotChestSortInfo(true);
+			}
+		}
+	}
+}
