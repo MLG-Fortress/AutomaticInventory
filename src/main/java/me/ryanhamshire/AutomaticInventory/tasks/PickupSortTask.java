@@ -1,7 +1,7 @@
 package me.ryanhamshire.AutomaticInventory.tasks;
 
 import me.ryanhamshire.AutomaticInventory.configuration.PlayerConfig;
-import me.ryanhamshire.AutomaticInventory.listeners.AutomaticInventoryListener;
+import me.ryanhamshire.AutomaticInventory.listeners.SortInventoryListener;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 
@@ -23,7 +23,7 @@ public class PickupSortTask implements Runnable {
 			return;
 		}
 
-		AutomaticInventoryListener.sortPlayerIfEnabled(this.player, this.playerConfig, this.playerInventory);
+		SortInventoryListener.sortPlayerIfEnabled(this.player, this.playerConfig, this.playerInventory);
 
 		this.playerConfig.firstEmptySlot = -1;
 	}
