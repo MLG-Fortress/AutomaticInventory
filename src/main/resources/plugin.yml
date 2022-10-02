@@ -5,10 +5,6 @@ version: '${project.version}'
 api-version: '1.19'
 load: STARTUP
 commands:
-   debugai:
-      description: Debug command for AutomaticInventory.
-      usage: /debugai
-      permission: automaticinventory.debug
    autosort:
       description: Toggles auto-sorting options.
       usage: /AutoSort
@@ -30,7 +26,7 @@ permissions:
     automaticinventory.admin.*:
         description: Grants all administrative privileges.
         children:
-            automaticinventory.debugai: true
+            automaticinventory.user.*: true
     automaticinventory.user.*:
         description: Grants all user privileges.
         children:
@@ -39,9 +35,6 @@ permissions:
             automaticinventory.refillstacks: true
             automaticinventory.quickdeposit: true
             automaticinventory.depositall: true
-    automaticinventory.debugai:
-        description: Grants permission to use /DebugAI.
-        default: op
     automaticinventory.sortinventory:
         description: Grants permission to auto-sort personal inventory.
         default: true
