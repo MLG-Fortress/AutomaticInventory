@@ -1,6 +1,7 @@
 package me.ryanhamshire.AutomaticInventory.utilities;
 
 import me.ryanhamshire.AutomaticInventory.AutomaticInventory;
+import me.ryanhamshire.AutomaticInventory.messaging.LocalizedMessages;
 import me.ryanhamshire.AutomaticInventory.messaging.Messages;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -11,7 +12,7 @@ public class Chat {
 	}
 
 	public static void sendMessage(Player player, ChatColor color, Messages messageID, long delayInTicks, String... args) {
-		var message = AutomaticInventory.instance.localizedMessages.getMessage(messageID, args);
+		var message = LocalizedMessages.instance.getMessage(messageID, args);
 		sendMessage(player, color, message, delayInTicks);
 	}
 
