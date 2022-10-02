@@ -2,69 +2,61 @@ package me.ryanhamshire.AutomaticInventory.messaging;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 
 import me.ryanhamshire.AutomaticInventory.AutomaticInventory;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 public class LocalizedMessages {
-	//in-memory cache for messages
+	public static LocalizedMessages instance = new LocalizedMessages();
+
 	private String[] messages;
 
-	private final static String dataLayerFolderPath = "plugins" + File.separator + "AutomaticInventory";
-	public final static String playerConfigFolderPath = dataLayerFolderPath + File.separator + "PlayerConfig";
-	public final static String messagesFilePath = dataLayerFolderPath + File.separator + "messages.yml";
+	private LocalizedMessages() { }
 
-	public LocalizedMessages() {
-		//ensure data folders exist
-		var playerConfigFolder = new File(playerConfigFolderPath);
-		if (!playerConfigFolder.exists()) {
-			playerConfigFolder.mkdirs();
-		}
-
-		this.loadMessages();
-	}
-
-	private void loadMessages() {
+	public static void initialize(File dataFolder) {
+		var localizationFile = new File(dataFolder.getPath() + File.separator + "messages.yml");
 		var messageIDs = Messages.values();
-		this.messages = new String[Messages.values().length];
+		instance.messages = new String[messageIDs.length];
 
 		var defaults = new HashMap<String, CustomizableMessage>();
 
 		//initialize defaults
 		//this.addDefault(defaults, Messages.NoManagedWorld, "The PopulationDensity plugin has not been properly configured.  Please update your configuration.yml to specify a world to manage.", null);
-		this.addDefault(defaults, Messages.NoPermissionForFeature, "You don't have permission to use that feature.", null);
-		this.addDefault(defaults, Messages.ChestSortEnabled, "Now auto-sorting any chests you use.", null);
-		this.addDefault(defaults, Messages.ChestSortDisabled, "Stopped auto-sorting chests you use.", null);
-		this.addDefault(defaults, Messages.InventorySortEnabled, "Now auto-sorting your personal inventory.", null);
-		this.addDefault(defaults, Messages.InventorySortDisabled, "Stopped auto-sorting your personal inventory.", null);
-		this.addDefault(defaults, Messages.AutoSortHelp, "Options are /AutoSort Chests and /AutoSort Inventory.", null);
-		this.addDefault(defaults, Messages.AutoRefillEducation, "AutomaticInventory(AI) will auto-replace broken tools and depleted hotbar stacks from your inventory.", null);
-		this.addDefault(defaults, Messages.InventorySortEducation, "AutomaticInventory(AI) will keep your inventory sorted.  Use /AutoSort to disable.", null);
-		this.addDefault(defaults, Messages.ChestSortEducation3, "AutomaticInventory(AI) will sort the contents of chests you access.  Use /AutoSort to toggle.  TIP: Want some chests sorted but not others?  Chests with names including an asterisk (*) won't auto-sort.  You can rename any chest using an anvil.", null);
-		this.addDefault(defaults, Messages.SuccessfulDeposit2, "Deposited {0} items.", null);
-		this.addDefault(defaults, Messages.FailedDepositNoMatch, "No items deposited - none of your inventory items match items in that chest.", null);
-		this.addDefault(defaults, Messages.QuickDepositAdvertisement3, "Want to deposit quickly from your hotbar?  Just pick a specific chest and sneak (hold shift) while hitting it.", null);
-		this.addDefault(defaults, Messages.FailedDepositChestFull2, "That chest is full.", null);
-		this.addDefault(defaults, Messages.SuccessfulDepositAll2, "Deposited {0} items into nearby chests.", null);
-		this.addDefault(defaults, Messages.ChestLidBlocked, "That chest isn't accessible.", null);
-		this.addDefault(defaults, Messages.DepositAllAdvertisement, "TIP: Instantly deposit all items from your inventory into all the right nearby boxes with /DepositAll!", null);
-		this.addDefault(defaults, Messages.QuickDepositHelp, "Options are /quickdeposit toggle, /quickdeposit enable, and /quickdeposit disable.", null);
-		this.addDefault(defaults, Messages.QuickDepositEnabled, "Quick deposit enabled. Try crouching and clicking on a chest.", null);
-		this.addDefault(defaults, Messages.QuickDepositDisabled, "Quick deposit disabled.", null);
-		this.addDefault(defaults, Messages.AutoRefillHelp, "Options are /autorefill toggle, /autorefill enable, and /autorefill disable.", null);
-		this.addDefault(defaults, Messages.AutoRefillEnabled, "Auto refill enabled.", null);
-		this.addDefault(defaults, Messages.AutoRefillDisabled, "Auto refill disabled.", null);
+		instance.addDefault(defaults, Messages.NoPermissionForFeature, "You don't have permission to use that feature.");
+		instance.addDefault(defaults, Messages.ChestSortEnabled, "Now auto-sorting any chests you use.");
+		instance.addDefault(defaults, Messages.ChestSortDisabled, "Stopped auto-sorting chests you use.");
+		instance.addDefault(defaults, Messages.InventorySortEnabled, "Now auto-sorting your personal inventory.");
+		instance.addDefault(defaults, Messages.InventorySortDisabled, "Stopped auto-sorting your personal inventory.");
+		instance.addDefault(defaults, Messages.AutoSortHelp, "Options are /AutoSort Chests and /AutoSort Inventory.");
+		instance.addDefault(defaults, Messages.AutoRefillEducation, "AutomaticInventory(AI) will auto-replace broken tools and depleted hotbar stacks from your inventory.");
+		instance.addDefault(defaults, Messages.InventorySortEducation, "AutomaticInventory(AI) will keep your inventory sorted.  Use /AutoSort to disable.");
+		instance.addDefault(defaults, Messages.ChestSortEducation3, "AutomaticInventory(AI) will sort the contents of chests you access.  Use /AutoSort to toggle.  TIP: Want some chests sorted but not others?  Chests with names including an asterisk (*) won't auto-sort.  You can rename any chest using an anvil.");
+		instance.addDefault(defaults, Messages.SuccessfulDeposit2, "Deposited {0} items.");
+		instance.addDefault(defaults, Messages.FailedDepositNoMatch, "No items deposited - none of your inventory items match items in that chest.");
+		instance.addDefault(defaults, Messages.QuickDepositAdvertisement3, "Want to deposit quickly from your hotbar?  Just pick a specific chest and sneak (hold shift) while hitting it.");
+		instance.addDefault(defaults, Messages.FailedDepositChestFull2, "That chest is full.");
+		instance.addDefault(defaults, Messages.SuccessfulDepositAll2, "Deposited {0} items into nearby chests.");
+		instance.addDefault(defaults, Messages.ChestLidBlocked, "That chest isn't accessible.");
+		instance.addDefault(defaults, Messages.DepositAllAdvertisement, "TIP: Instantly deposit all items from your inventory into all the right nearby boxes with /DepositAll!");
+		instance.addDefault(defaults, Messages.QuickDepositHelp, "Options are /quickdeposit toggle, /quickdeposit enable, and /quickdeposit disable.");
+		instance.addDefault(defaults, Messages.QuickDepositEnabled, "Quick deposit enabled. Try crouching and clicking on a chest.");
+		instance.addDefault(defaults, Messages.QuickDepositDisabled, "Quick deposit disabled.");
+		instance.addDefault(defaults, Messages.AutoRefillHelp, "Options are /autorefill toggle, /autorefill enable, and /autorefill disable.");
+		instance.addDefault(defaults, Messages.AutoRefillEnabled, "Auto refill enabled.");
+		instance.addDefault(defaults, Messages.AutoRefillDisabled, "Auto refill disabled.");
 
 		//load the configuration file
-		FileConfiguration config = YamlConfiguration.loadConfiguration(new File(messagesFilePath));
+		FileConfiguration config = YamlConfiguration.loadConfiguration(localizationFile);
 		FileConfiguration outConfig = new YamlConfiguration();
 
 		//for each message ID
-		for (var i = 0; i < messageIDs.length; i++) {
+		for (var messageID : messageIDs) {
 			//get default for this message
-			var messageID = messageIDs[i];
 			var messageData = defaults.get(messageID.name());
 
 			//if default is missing, log an error and use some fake data for now so that the plugin can run
@@ -74,11 +66,11 @@ public class LocalizedMessages {
 			}
 
 			//read the message from the file, use default if necessary
-			this.messages[messageID.ordinal()] = config.getString("Messages." + messageID.name() + ".Text", messageData.text);
-			outConfig.set("Messages." + messageID.name() + ".Text", this.messages[messageID.ordinal()]);
+			instance.messages[messageID.ordinal()] = config.getString("Messages." + messageID.name() + ".Text", messageData.text);
+			outConfig.set("Messages." + messageID.name() + ".Text", instance.messages[messageID.ordinal()]);
 
 			//support formatting codes
-			this.messages[messageID.ordinal()] = this.messages[messageID.ordinal()].replace('&', (char) 0x00A7);
+			instance.messages[messageID.ordinal()] = instance.messages[messageID.ordinal()].replace('&', (char) 0x00A7);
 
 			if (messageData.notes != null) {
 				messageData.notes = config.getString("Messages." + messageID.name() + ".Notes", messageData.notes);
@@ -88,17 +80,21 @@ public class LocalizedMessages {
 
 		//save any changes
 		try {
-			outConfig.options().header("Use a YAML editor like NotepadPlusPlus to edit this file.  \nAfter editing, back up your changes before reloading the server in case you made a syntax error.  \nUse ampersands (&) for formatting codes, which are documented here: http://minecraft.gamepedia.com/Formatting_codes");
-			outConfig.save(LocalizedMessages.messagesFilePath);
+			var header = new ArrayList<String>();
+			header.add("Use a YAML editor like NotepadPlusPlus to edit this file.");
+			header.add("After editing, back up your changes before reloading the server in case you made a syntax error.");
+			header.add("Use ampersands (&) for formatting codes, which are documented here: http://minecraft.gamepedia.com/Formatting_codes");
+			outConfig.options().setHeader(header);
+			outConfig.save(localizationFile);
 		} catch (IOException exception) {
-			AutomaticInventory.log.info("Unable to write to the configuration file at \"" + LocalizedMessages.messagesFilePath + "\"");
+			AutomaticInventory.log.info("Unable to write to the configuration file at \"" + localizationFile.getPath() + "\"");
 		}
 
 		defaults.clear();
 	}
 
-	private void addDefault(HashMap<String, CustomizableMessage> defaults, Messages id, String text, String notes) {
-		var message = new CustomizableMessage(id, text, notes);
+	private void addDefault(HashMap<String, CustomizableMessage> defaults, Messages id, String text) {
+		var message = new CustomizableMessage(id, text, null);
 		defaults.put(id.name(), message);
 	}
 

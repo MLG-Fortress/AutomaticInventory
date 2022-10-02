@@ -1,6 +1,5 @@
 package me.ryanhamshire.AutomaticInventory.commands;
 
-import me.ryanhamshire.AutomaticInventory.*;
 import me.ryanhamshire.AutomaticInventory.configuration.Features;
 import me.ryanhamshire.AutomaticInventory.configuration.PlayerConfig;
 import me.ryanhamshire.AutomaticInventory.messaging.Messages;
