@@ -1,15 +1,30 @@
 package me.ryanhamshire.AutomaticInventory.commands;
 
-import me.ryanhamshire.AutomaticInventory.*;
+import me.ryanhamshire.AutomaticInventory.AutomaticInventory;
 import me.ryanhamshire.AutomaticInventory.configuration.Features;
 import me.ryanhamshire.AutomaticInventory.configuration.PlayerConfig;
 import me.ryanhamshire.AutomaticInventory.messaging.Messages;
 import me.ryanhamshire.AutomaticInventory.utilities.Chat;
 import me.ryanhamshire.AutomaticInventory.utilities.Level;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class AutoRefillCommand implements IAutomaticInventoryCommand {
-	public boolean execute(Player player, PlayerConfig playerConfig, String[] args) {
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class AutoRefillCommand extends AutomaticInventoryCommand {
+	@Override
+	public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+		if (!(sender instanceof Player player)) {
+			return true;
+		}
+
+		var playerConfig = PlayerConfig.fromPlayer(player);
+
 		if (!AutomaticInventory.hasPermission(Features.RefillStacks, player)) {
 			Chat.sendMessage(player, Level.Error, Messages.NoPermissionForFeature);
 			return true;
@@ -45,5 +60,20 @@ public class AutoRefillCommand implements IAutomaticInventoryCommand {
 			Chat.sendMessage(player, Level.Error, Messages.AutoRefillHelp);
 			return false;
 		}
+	}
+
+	@Nullable
+	@Override
+	public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+		if (args.length != 1) {
+			return Collections.emptyList();
+		}
+
+		var commands = new ArrayList<String>();
+		commands.add("toggle");
+		commands.add("enable");
+		commands.add("disable");
+
+		return commands;
 	}
 }
