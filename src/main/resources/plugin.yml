@@ -2,7 +2,7 @@ name: AutomaticInventory
 main: me.ryanhamshire.AutomaticInventory.AutomaticInventory
 authors: [Big_Scary, RoboMWM, AllTheCode, Pugabyte, Chaws]
 version: '${project.version}'
-api-version: '1.19'
+api-version: '1.21'
 load: STARTUP
 commands:
    autosort:
