@@ -159,6 +159,9 @@ public class AsyncChestDepositTask extends Thread {
 
 		@Override
 		public void run() {
+			if (player == null || !player.isOnline()) {
+				return;
+			}
 			var chestLocation = this.remainingChestLocations.poll();
 			if (chestLocation == null) {
 				Chat.sendMessage(this.player, Level.Success, Messages.SuccessfulDepositAll2, String.valueOf(this.runningDepositRecord.totalItems));

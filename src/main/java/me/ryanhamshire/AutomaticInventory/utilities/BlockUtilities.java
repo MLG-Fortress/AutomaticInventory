@@ -43,6 +43,6 @@ public class BlockUtilities {
 			return true;
 		}
 
-		return !aboveBlock.isOccluding();
+		return aboveBlock == null || !aboveBlock.isOccluding();
 	}
 }
