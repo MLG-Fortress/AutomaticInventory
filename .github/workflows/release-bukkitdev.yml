@@ -37,6 +37,7 @@ jobs:
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: |
+          set -o pipefail
           JAR_NAME=$(mvn help:evaluate -Dexpression=project.build.finalName -q -DforceStdout)
           echo "jar_name=${JAR_NAME}" >> "$GITHUB_OUTPUT"
           VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
