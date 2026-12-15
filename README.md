@@ -1,4 +1,11 @@
 # AutomaticInventory
+
+This fork is a continuation of Big_Scary's AutomaticInventory plugin, a formerly-premium plugin on Spigot.
+
+Project page (includes download): https://dev.bukkit.org/projects/automatic-inventory
+
+Bug reports can be [submitted here](../../issues); please fill out and don't delete the template.
+
 **Deposit ALL your loot into ALL the right boxes with a single slash command!
 Plus automatic inventory/chest sorting AND MORE!**
 
@@ -81,8 +88,9 @@ Copy AutomaticInventory.jar into your server's plugins folder and then execute t
 
 **/autorefill disable** turns off hotbar stack auto refill.
 
-# Credits
-This is a fork of:
-- [MLG-Fortress/AutomaticInventory](https://github.com/MLG-Fortress/AutomaticInventory)
-- [HelloWorldMinecraft/AutomaticInventory](https://github.com/HelloWorldMinecraft/AutomaticInventory)
-- [BigScary/AutomaticInventory](https://github.com/BigScary/AutomaticInventory)
+<details>
+<summary>Credits</summary>
+
+Some commits cherry-picked from downstream forks [ChristopherHaws/mc-automatic-inventory](https://github.com/ChristopherHaws/mc-automatic-inventory) and [TrekCraftTowny/mc-automatic-inventory](https://github.com/TrekCraftTowny/mc-automatic-inventory).
+
+</details>
