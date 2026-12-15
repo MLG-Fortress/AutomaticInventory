@@ -6,7 +6,6 @@ import me.ryanhamshire.AutomaticInventory.configuration.PlayerConfig;
 import me.ryanhamshire.AutomaticInventory.messaging.Messages;
 import me.ryanhamshire.AutomaticInventory.utilities.Chat;
 import me.ryanhamshire.AutomaticInventory.utilities.Level;
-import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -26,10 +25,9 @@ public class AutoSortCommand extends AutomaticInventoryCommand {
 
 		var playerConfig = PlayerConfig.fromPlayer(player);
 
-		// Guard to prevent out of index error
 		if (args.length < 1) {
-			Chat.sendMessage(player, ChatColor.GOLD, "Usage: /autosort [chest|inv]");
-			return false;
+			Chat.sendMessage(player, Level.Instr, Messages.AutoSortHelp);
+			return true;
 		}
 
 		var optionName = args[0].toLowerCase();
