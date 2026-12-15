@@ -11,6 +11,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.logging.Logger;
 
 public class AutomaticInventory extends JavaPlugin {
@@ -83,21 +85,22 @@ public class AutomaticInventory extends JavaPlugin {
 
 	private File initializeDataFolder() {
 		var dataFolder = this.getDataFolder();
-		if (!dataFolder.exists()) {
-			var oldDataFolder = new File(dataFolder.getPath() + File.separator + ".." + File.separator + "AutomaticInventory").getAbsoluteFile();
-			if (oldDataFolder.exists()) {
+		//the 4.0.0 build used the lowercase plugin name, so its data folder is lowercase
+		var oldDataFolder = new File(dataFolder.getParentFile(), "automaticinventory");
+		if (isDistinctFolder(oldDataFolder, dataFolder)) {
+			if (!dataFolder.exists()) {
 				AutomaticInventory.log.info("Migrating config folder...");
-
 				if (oldDataFolder.renameTo(dataFolder)) {
 					AutomaticInventory.log.info("Migrated config folder successfully.");
 					return dataFolder;
-				} else {
-					AutomaticInventory.log.warning("Failed to migrate config folder!");
 				}
+				AutomaticInventory.log.warning("Failed to migrate config folder!");
+			} else {
+				copyMissingFiles(oldDataFolder, dataFolder);
 			}
-			if (!dataFolder.mkdirs()) {
-				AutomaticInventory.log.warning("Could not create config directory.");
-			}
+		}
+		if (!dataFolder.exists() && !dataFolder.mkdirs()) {
+			AutomaticInventory.log.warning("Could not create config directory.");
 		}
 
 		return dataFolder;
@@ -106,12 +109,53 @@ public class AutomaticInventory extends JavaPlugin {
 	private File initializePlayerConfigFolder() {
 		var dataFolder = this.getDataFolder();
 		var playerConfigFolder = new File(dataFolder.getPath() + File.separator + "PlayerConfig");
-		if (!playerConfigFolder.exists()) {
-			if (!playerConfigFolder.mkdirs()) {
-				AutomaticInventory.log.warning("Could not create player config directory.");
+		//the 2.x line stored per-player files under PlayerData, with the same file names and keys
+		var oldPlayerDataFolder = new File(dataFolder.getPath() + File.separator + "PlayerData");
+		if (oldPlayerDataFolder.isDirectory()) {
+			if (!playerConfigFolder.exists() && oldPlayerDataFolder.renameTo(playerConfigFolder)) {
+				AutomaticInventory.log.info("Migrated PlayerData folder to PlayerConfig.");
+			} else {
+				copyMissingFiles(oldPlayerDataFolder, playerConfigFolder);
 			}
+		}
+		if (!playerConfigFolder.exists() && !playerConfigFolder.mkdirs()) {
+			AutomaticInventory.log.warning("Could not create player config directory.");
 		}
 
 		return playerConfigFolder;
+	}
+
+	//true when oldFolder exists and is not the same folder as newFolder on a case-insensitive filesystem
+	private static boolean isDistinctFolder(File oldFolder, File newFolder) {
+		try {
+			return oldFolder.isDirectory() && !oldFolder.getCanonicalFile().equals(newFolder.getCanonicalFile());
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
+	//copies files from the old folder that the new folder does not have yet, never overwriting
+	private static void copyMissingFiles(File oldFolder, File newFolder) {
+		var files = oldFolder.listFiles();
+		if (files == null) {
+			return;
+		}
+		if (!newFolder.exists() && !newFolder.mkdirs()) {
+			AutomaticInventory.log.warning("Could not create directory " + newFolder.getPath() + " for migration.");
+			return;
+		}
+		for (var file : files) {
+			var target = new File(newFolder, file.getName());
+			if (file.isDirectory()) {
+				copyMissingFiles(file, target);
+			} else if (!target.exists()) {
+				try {
+					Files.copy(file.toPath(), target.toPath());
+					AutomaticInventory.log.info("Migrated " + file.getPath() + " to " + target.getPath() + ".");
+				} catch (IOException e) {
+					AutomaticInventory.log.warning("Failed to migrate " + file.getPath() + ": " + e.getMessage());
+				}
+			}
+		}
 	}
 }
