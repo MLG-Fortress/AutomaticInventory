@@ -1,0 +1,106 @@
+name: Upload release to BukkitDev
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    # Configure required reviewers on this environment so the upload
+    # only runs after manual approval. The CURSEFORGE_TOKEN secret is
+    # an organization secret restricted to selected repositories.
+    environment: bukkitdev
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v7
+        with:
+          # Release builds are always on a tagged commit; tags alone
+          # are enough for git describe to report the tag
+          fetch-tags: true
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build jar
+        run: mvn --batch-mode --no-transfer-progress clean package
+
+      - name: Resolve jar name and Bukkit game version IDs
+        id: resolve
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          JAR_NAME=$(mvn help:evaluate -Dexpression=project.build.finalName -q -DforceStdout)
+          echo "jar_name=${JAR_NAME}" >> "$GITHUB_OUTPUT"
+          VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          # Select every game version ID from 1.21 onward
+          # (api-version 1.21 in plugin.yml) from the Bukkit endpoint.
+          VERSION_IDS=$(curl --fail --silent --show-error \
+            -H "X-Api-Token: ${CURSEFORGE_TOKEN}" \
+            https://bukkit.curseforge.com/api/game/versions \
+            | jq -r '[.[] | select(.name | test("^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"))
+                | (.name | split(".") | map(tonumber)) as $v
+                | select($v[0] > 1 or ($v[0] == 1 and $v[1] >= 21)) | .id] | join(",")')
+          if [ -z "${VERSION_IDS}" ]; then
+            echo "No Bukkit 1.21+ game version IDs resolved" >&2
+            exit 1
+          fi
+          echo "game_versions=${VERSION_IDS}" >> "$GITHUB_OUTPUT"
+
+      # Historical BukkitDev uploads used the unversioned jar name
+      - name: Rename jar for BukkitDev
+        run: cp "target/${{ steps.resolve.outputs.jar_name }}.jar" target/AutomaticInventory.jar
+
+      - name: Upload jar to BukkitDev
+        id: upload
+        uses: itsmeow/curseforge-upload@v3
+        with:
+          token: ${{ secrets.CURSEFORGE_TOKEN }}
+          project_id: 306665
+          game_endpoint: bukkit
+          file_path: target/AutomaticInventory.jar
+          changelog: ${{ github.event.release.body }}
+          changelog_type: markdown
+          # Historical BukkitDev uploads used the bare version as display name
+          display_name: ${{ steps.resolve.outputs.version }}
+          game_versions: ${{ steps.resolve.outputs.game_versions }}
+          release_type: release
+
+      # The file still needs BukkitDev approval; link it from the
+      # release notes so its status is easy to check
+      - name: Link BukkitDev file from release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ github.event.release.id }}
+          FILE_ID: ${{ steps.upload.outputs.id }}
+          VERSION: ${{ steps.resolve.outputs.version }}
+        run: |
+          LINK="https://dev.bukkit.org/projects/automatic-inventory/files/${FILE_ID}"
+          BODY=$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" --jq .body)
+          case "${BODY}" in
+            *"${LINK}"*) echo "Link already present"; exit 0 ;;
+          esac
+          # Match GriefPrevention release notes: download heading
+          # after the Compatibility section, before the changelog
+          DOWNLOAD="# Download [AutomaticInventory ${VERSION} from BukkitDev](${LINK})"
+          NEW_BODY=$(printf '%s' "${BODY}" | awk -v download="${DOWNLOAD}" '
+            BEGIN { inserted = 0 }
+            /^## Compatibility/ { in_compat = 1 }
+            in_compat && /^$/ && seen_text && !inserted {
+              print ""; print download; print ""; inserted = 1; in_compat = 0; next
+            }
+            in_compat && NF && !/^## Compatibility/ { seen_text = 1 }
+            { print }
+            END { if (!inserted) { print ""; print download } }
+          ')
+          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" \
+            -f body="${NEW_BODY}" > /dev/null
+          echo "Linked ${LINK}"
