@@ -43,17 +43,30 @@ jobs:
           VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           # Select every game version ID from 1.21 onward
-          # (api-version 1.21 in plugin.yml) from the Bukkit endpoint.
-          VERSION_IDS=$(curl --fail --silent --show-error \
+          # (api-version 1.21 in plugin.yml). The bukkit endpoint
+          # returns no versions; the project lives under the
+          # minecraft endpoint. Restrict to the Minecraft 1.21 and
+          # 26.x version types so duplicate
+          # bare version names under other types are not selected.
+          curl --fail --silent --show-error \
             -H "X-Api-Token: ${CURSEFORGE_TOKEN}" \
-            https://bukkit.curseforge.com/api/game/versions \
-            | jq -r '[.[] | select(.name | test("^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"))
-                | (.name | split(".") | map(tonumber)) as $v
-                | select($v[0] > 1 or ($v[0] == 1 and $v[1] >= 21)) | .id] | join(",")')
+            https://minecraft.curseforge.com/api/game/version-types > /tmp/version-types.json
+          curl --fail --silent --show-error \
+            -H "X-Api-Token: ${CURSEFORGE_TOKEN}" \
+            https://minecraft.curseforge.com/api/game/versions > /tmp/versions.json
+          VERSION_IDS=$(jq -r --slurpfile types /tmp/version-types.json '
+            ([$types[0][] | select(.slug == "minecraft-1-21"
+                or (.slug | test("^minecraft-26-"))) | .id]) as $type_ids
+            | [.[] | select(.gameVersionTypeID as $t | $type_ids | index($t))
+                | select(.name | test("^[0-9]+\\.[0-9]+(\\.[0-9]+)?(-[Ss]napshot)?$"))
+                | (.name | sub("-[Ss]napshot$"; "") | split(".") | map(tonumber)) as $v
+                | select($v[0] > 1 or ($v[0] == 1 and $v[1] >= 21)) | .id]
+            | unique | join(",")' /tmp/versions.json)
           if [ -z "${VERSION_IDS}" ]; then
             echo "No Bukkit 1.21+ game version IDs resolved" >&2
             exit 1
           fi
+          echo "Resolved game version IDs: ${VERSION_IDS}"
           echo "game_versions=${VERSION_IDS}" >> "$GITHUB_OUTPUT"
 
       # Historical BukkitDev uploads used the unversioned jar name
@@ -66,7 +79,7 @@ jobs:
         with:
           token: ${{ secrets.CURSEFORGE_TOKEN }}
           project_id: 306665
-          game_endpoint: bukkit
+          game_endpoint: minecraft
           file_path: target/AutomaticInventory.jar
           changelog: ${{ github.event.release.body }}
           changelog_type: markdown
