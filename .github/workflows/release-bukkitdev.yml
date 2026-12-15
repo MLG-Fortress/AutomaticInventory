@@ -104,6 +104,7 @@ jobs:
           DOWNLOAD="# Download [AutomaticInventory ${VERSION} from BukkitDev](${LINK})"
           NEW_BODY=$(printf '%s' "${BODY}" | awk -v download="${DOWNLOAD}" '
             BEGIN { inserted = 0 }
+            { sub(/\r$/, "") }
             /^## Compatibility/ { in_compat = 1 }
             in_compat && /^$/ && seen_text && !inserted {
               print ""; print download; print ""; inserted = 1; in_compat = 0; next
