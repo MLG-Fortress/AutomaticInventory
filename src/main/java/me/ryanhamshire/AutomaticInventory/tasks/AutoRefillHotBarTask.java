@@ -8,6 +8,7 @@ import me.ryanhamshire.AutomaticInventory.utilities.Level;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.Damageable;
 
 public class AutoRefillHotBarTask implements Runnable {
 	private final Player player;
@@ -38,7 +39,7 @@ public class AutoRefillHotBarTask implements Runnable {
 				continue;
 			}
 
-			if (itemInSlot.isSimilar(this.stackToReplace)) {
+			if (isSimilarIgnoringDamage(itemInSlot, this.stackToReplace)) {
 				var stackSize = itemInSlot.getAmount();
 				if (stackSize < bestMatchStackSize) {
 					bestMatchStack = itemInSlot;
@@ -64,5 +65,20 @@ public class AutoRefillHotBarTask implements Runnable {
 			Chat.sendMessage(player, Level.Info, Messages.AutoRefillEducation);
 			playerConfig.setReceivedRestackInfo(true);
 		}
+	}
+
+	// isSimilar compares damage, so a fresh replacement never matches the
+	// broken (fully damaged) stack being replaced
+	private static boolean isSimilarIgnoringDamage(ItemStack a, ItemStack b) {
+		return withoutDamage(a).isSimilar(withoutDamage(b));
+	}
+
+	private static ItemStack withoutDamage(ItemStack stack) {
+		var clone = stack.clone();
+		if (clone.getItemMeta() instanceof Damageable damageable) {
+			damageable.setDamage(0);
+			clone.setItemMeta(damageable);
+		}
+		return clone;
 	}
 }

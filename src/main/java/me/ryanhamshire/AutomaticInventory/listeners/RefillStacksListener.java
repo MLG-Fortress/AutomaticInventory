@@ -30,7 +30,9 @@ public class RefillStacksListener implements Listener {
 		var inventory = player.getInventory();
 		var slot = this.getSlotWithItemStack(inventory, event.getBrokenItem());
 
-		tryRefillStackInHand(player, slot);
+		// the breaking item is already at amount 0 in hand during this event,
+		// so pass the broken item itself for the refill check
+		tryRefillStackInHand(player, slot, event.getBrokenItem());
 	}
 
 	@EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
@@ -87,6 +89,10 @@ public class RefillStacksListener implements Listener {
 	}
 
 	private void tryRefillStackInHand(Player player, EquipmentSlot slot) {
+		tryRefillStackInHand(player, slot, null);
+	}
+
+	private void tryRefillStackInHand(Player player, EquipmentSlot slot, ItemStack brokenStack) {
 		if (slot == null) {
 			return;
 		}
@@ -107,11 +113,15 @@ public class RefillStacksListener implements Listener {
 			return;
 		}
 
+		if (brokenStack != null) {
+			stack = brokenStack;
+		}
+
 		if (GlobalConfig.instance.autoRefillExcludedItems.contains(stack.getType())) {
 			return;
 		}
 
-		if (stack.getAmount() == 1) {
+		if (brokenStack != null || stack.getAmount() == 1) {
 			var inventory = player.getInventory();
 			AutomaticInventory.instance.getServer().getScheduler().scheduleSyncDelayedTask(
 				AutomaticInventory.instance,
@@ -121,11 +131,24 @@ public class RefillStacksListener implements Listener {
 	}
 
 	private EquipmentSlot getSlotWithItemStack(PlayerInventory inventory, ItemStack brokenItem) {
-		if (inventory.getItemInMainHand().isSimilar(brokenItem)) {
+		var mainHand = inventory.getItemInMainHand();
+		var offHand = inventory.getItemInOffHand();
+
+		// if both hands hold identical items, the breaking hand is the one
+		// already at amount 0 during the break event
+		if (mainHand.getAmount() == 0 && mainHand.isSimilar(brokenItem)) {
 			return EquipmentSlot.HAND;
 		}
 
-		if (inventory.getItemInOffHand().isSimilar(brokenItem)) {
+		if (offHand.getAmount() == 0 && offHand.isSimilar(brokenItem)) {
+			return EquipmentSlot.OFF_HAND;
+		}
+
+		if (mainHand.isSimilar(brokenItem)) {
+			return EquipmentSlot.HAND;
+		}
+
+		if (offHand.isSimilar(brokenItem)) {
 			return EquipmentSlot.OFF_HAND;
 		}
 
