@@ -3,6 +3,7 @@ package me.ryanhamshire.AutomaticInventory.tasks;
 import me.ryanhamshire.AutomaticInventory.AutomaticInventory;
 import me.ryanhamshire.AutomaticInventory.common.DepositRecord;
 import me.ryanhamshire.AutomaticInventory.configuration.*;
+import me.ryanhamshire.AutomaticInventory.hooks.LWCHook;
 import me.ryanhamshire.AutomaticInventory.messaging.*;
 import me.ryanhamshire.AutomaticInventory.utilities.*;
 import org.bukkit.*;
@@ -186,13 +187,15 @@ public class AsyncChestDepositTask extends Thread {
 			if (event.useInteractedBlock() != Event.Result.DENY) {
 				var state = block.getState();
 				if (state instanceof InventoryHolder chest) {
-					var chestInventory = chest.getInventory();
-					if (!this.respectExclusions || InventoryUtilities.isSortableChestInventory(chestInventory, state instanceof Nameable nameable ? nameable.getCustomName() : null)) {
-						var playerInventory = player.getInventory();
+					if (LWCHook.canUseContainer(chestLocation, player)) {
+						var chestInventory = chest.getInventory();
+						if (!this.respectExclusions || InventoryUtilities.isSortableChestInventory(chestInventory, state instanceof Nameable nameable ? nameable.getCustomName() : null)) {
+							var playerInventory = player.getInventory();
 
-						var deposits = InventoryUtilities.depositMatching(playerInventory, chestInventory, false);
+							var deposits = InventoryUtilities.depositMatching(playerInventory, chestInventory, false);
 
-						this.runningDepositRecord.totalItems += deposits.totalItems;
+							this.runningDepositRecord.totalItems += deposits.totalItems;
+						}
 					}
 				}
 			}

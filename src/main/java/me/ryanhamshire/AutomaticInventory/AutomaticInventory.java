@@ -4,6 +4,7 @@ import me.ryanhamshire.AutomaticInventory.commands.*;
 import me.ryanhamshire.AutomaticInventory.configuration.Features;
 import me.ryanhamshire.AutomaticInventory.configuration.GlobalConfig;
 import me.ryanhamshire.AutomaticInventory.configuration.PlayerConfig;
+import me.ryanhamshire.AutomaticInventory.hooks.LWCHook;
 import me.ryanhamshire.AutomaticInventory.listeners.*;
 import me.ryanhamshire.AutomaticInventory.messaging.LocalizedMessages;
 import org.bstats.bukkit.Metrics;
@@ -46,6 +47,10 @@ public class AutomaticInventory extends JavaPlugin {
 		this.registerCommand("autosort", new AutoSortCommand());
 		this.registerCommand("depositall", new DepositAllCommand());
 		this.registerCommand("quickdeposit", new QuickDepositCommand());
+
+		if (pluginManager.getPlugin("LWC") != null) {
+			LWCHook.enable();
+		}
 
 		try {
 			new Metrics(this, 3547);
