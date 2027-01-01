@@ -121,11 +121,14 @@ public class RefillStacksListener implements Listener {
 	}
 
 	private EquipmentSlot getSlotWithItemStack(PlayerInventory inventory, ItemStack brokenItem) {
-		if (inventory.getItemInMainHand().isSimilar(brokenItem)) {
+		var mainHand = inventory.getItemInMainHand();
+		var offHand = inventory.getItemInOffHand();
+
+		if (mainHand.isSimilar(brokenItem)) {
 			return EquipmentSlot.HAND;
 		}
 
-		if (inventory.getItemInOffHand().isSimilar(brokenItem)) {
+		if (offHand.isSimilar(brokenItem)) {
 			return EquipmentSlot.OFF_HAND;
 		}
 
